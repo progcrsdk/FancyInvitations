@@ -1,0 +1,8 @@
+bin/
+obj/
+data/
+.vs/
+*.user
+.env
+appsettings.json
+/FancyInvitation/appsettings.json

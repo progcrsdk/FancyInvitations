@@ -1,0 +1,206 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0a0410" />
+    <title>Все начинается с тепла 💜</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;700&family=Inter:wght@400;500;600&family=Noto+Color+Emoji&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+    <!-- Фоновое свечение / частицы (canvas) -->
+    <canvas id="bgCanvas" aria-hidden="true"></canvas>
+
+    <!-- ================= СОСТОЯНИЕ 0 — стартовый экран ================= -->
+    <section class="screen screen--hero is-active" data-state="0">
+        <div class="hero">
+            <h1 class="hero__title">Все начинается с тепла</h1>
+            <p class="hero__subtitle">Коснись сердечка и подержи</p>
+
+            <!-- Большое сердце: SVG с градиентной заливкой по прогрессу -->
+            <div class="card heart-card">
+                <div class="heart-wrap">
+                    <button class="heart" id="heartBtn" aria-label="Удерживай сердце, чтобы продолжить">
+                        <svg viewBox="0 0 200 200" class="heart__svg" aria-hidden="true">
+                            <defs>
+                                <linearGradient id="heartGrad" x1="0" y1="0" x2="1" y2="1">
+                                    <stop offset="0%" stop-color="#c77dff" />
+                                    <stop offset="50%" stop-color="#ff6ec7" />
+                                    <stop offset="100%" stop-color="#9d4edd" />
+                                </linearGradient>
+                                <clipPath id="heartClip">
+                                    <path d="M100 180 C 30 130, 10 90, 10 60 C 10 30, 35 10, 60 10 C 80 10, 95 22, 100 40 C 105 22, 120 10, 140 10 C 165 10, 190 30, 190 60 C 190 90, 170 130, 100 180 Z" />
+                                </clipPath>
+                            </defs>
+
+                            <!-- Пустой контур -->
+                            <path class="heart__outline"
+                                  d="M100 180 C 30 130, 10 90, 10 60 C 10 30, 35 10, 60 10 C 80 10, 95 22, 100 40 C 105 22, 120 10, 140 10 C 165 10, 190 30, 190 60 C 190 90, 170 130, 100 180 Z"
+                                  fill="none" stroke="url(#heartGrad)" stroke-width="3" />
+
+                            <!-- Заливка, поднимающаяся снизу вверх по прогрессу -->
+                            <g clip-path="url(#heartClip)">
+                                <rect class="heart__fill" x="0" y="0" width="200" height="200" fill="url(#heartGrad)" />
+                            </g>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= СОСТОЯНИЕ 1 — вопрос о приезде ================= -->
+    <section class="screen screen--card" data-state="1">
+        <div class="card">
+            <!-- Гифка Куро́ми #1 — замените src на локальный файл img/kuromi1.gif -->
+            <div class="card__gif">
+                <img src="https://media.tenor.com/sfGW5u6xII0AAAAj/kuromi-kuromi-heart.gif" alt="Kuromi" loading="lazy" class="card__gif-img"
+                     onerror="this.classList.add('is-broken')" />
+                <div class="card__gif-fallback">🎀</div>
+            </div>
+            <h2 class="card__title">Приеду к тебе?<span class="emoji">💌</span></h2>
+            <div class="card__actions">
+                <button class="btn btn--primary" id="btnYes" aria-label="Да, приеду">Да🎀</button>
+                <button class="btn btn--ghost" id="btnNo" aria-label="Нет">Нет🙄</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= СОСТОЯНИЕ 2 — подтверждение ================= -->
+    <section class="screen screen--card" data-state="2">
+        <div class="card">
+            <!-- Гифка #2 -->
+            <div class="card__gif">
+                <img src="https://media.tenor.com/JRfZeUw4K1sAAAAj/kuromi-kuromi-cute.gif" alt="Kuromi" loading="lazy" class="card__gif-img"
+                     onerror="this.classList.add('is-broken')" />
+                <div class="card__gif-fallback">💗</div>
+            </div>
+            <h2 class="card__title">Подожди, ты действительно сказала да?<span class="emoji">🤭</span></h2>
+            <p class="card__subtitle">Будем пакостничать)</p>
+            <div class="card__actions">
+                <button class="btn btn--primary" id="btnConfirmYes" aria-label="Да, да, ДА!">Да, да, ДА!</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= СОСТОЯНИЕ 3 — выбор даты ================= -->
+    <section class="screen screen--card" data-state="3">
+        <div class="card">
+            <!-- Гифка #3 -->
+            <div class="card__gif">
+                <img src="https://media1.tenor.com/m/YnsOKZbZl-AAAAAd/glittery-kuromi.gif" alt="Kuromi" loading="lazy" class="card__gif-img"
+                     onerror="this.classList.add('is-broken')" />
+                <div class="card__gif-fallback">📅</div>
+            </div>
+            <h2 class="card__title">Когда тебе удобно, чтобы я приехал?</h2>
+
+            <div class="date-field">
+                <!-- Скрытый нативный date-input -->
+                <input type="date" id="dateInput" class="date-input" aria-label="Выберите дату" />
+
+                <!-- Стилизованная кнопка-триггер -->
+                <button class="date-trigger" id="dateTrigger" aria-label="Открыть календарь">
+                    <span class="date-trigger__text" id="dateText"></span>
+                    <svg class="date-trigger__icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M7 2v3M17 2v3M3.5 9h17M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z"
+                              fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                    </svg>
+                </button>
+            </div>
+
+            <div class="card__actions">
+                <button class="btn btn--primary" id="btnDateConfirm" disabled aria-label="Подтвердить дату">Подтвердить</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= СОСТОЯНИЕ 4 — выбор активности ================= -->
+    <section class="screen screen--card" data-state="4">
+        <div class="card">
+            <!-- Гифка #4 -->
+            <div class="card__gif">
+                <img src="https://media1.tenor.com/m/4bnDsHGXnVEAAAAd/kuromi-kuromi-blank-stare.gif" alt="Kuromi" loading="lazy" class="card__gif-img"
+                     onerror="this.classList.add('is-broken')" />
+                <div class="card__gif-fallback">🎬</div>
+            </div>
+            <h2 class="card__title">Чем займёмся?</h2>
+            <p class="card__subtitle">Выбирай, что по душе</p>
+
+            <div class="chips" id="chips" role="group" aria-label="Выбор активности">
+                <button class="chip" data-activity="Кино" role="checkbox" aria-checked="false">Кино</button>
+                <button class="chip" data-activity="Погуляем" role="checkbox" aria-checked="false">Погуляем</button>
+                <button class="chip" data-activity="Чай" role="checkbox" aria-checked="false">Чай</button>
+                <button class="chip" data-activity="Кофе" role="checkbox" aria-checked="false">Кофе</button>
+                <button class="chip" data-activity="poebemsya" role="checkbox" aria-checked="false">poebemsya</button>
+            </div>
+
+            <div class="card__actions">
+                <button class="btn btn--primary" id="btnActivityNext" disabled aria-label="Дальше">Дальше</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= СОСТОЯНИЕ 5 — финал ================= -->
+    <section class="screen screen--card" data-state="5">
+        <div class="card card--final">
+            <!-- Гифка #5 -->
+            <div class="card__gif">
+                <img src="https://media1.tenor.com/m/2RhKiBGWET0AAAAd/kuromi-sparkle-eyes.gif" alt="Kuromi" loading="lazy" class="card__gif-img"
+                     onerror="this.classList.add('is-broken')" />
+                <div class="card__gif-fallback">💜</div>
+            </div>
+
+            <h2 class="card__title">Ура! У нас что-то получилось<span class="emoji">💜</span></h2>
+            <p class="card__subtitle">Жди меня <span id="finalDate">—</span></p>
+
+            <!-- Таймер обратного отсчёта -->
+            <div class="timer" id="timer" aria-live="polite">
+                <div class="timer__cell">
+                    <span class="timer__value" id="tDays">00</span>
+                    <span class="timer__label">дней</span>
+                </div>
+                <div class="timer__cell">
+                    <span class="timer__value" id="tHours">00</span>
+                    <span class="timer__label">часов</span>
+                </div>
+                <div class="timer__cell">
+                    <span class="timer__value" id="tMinutes">00</span>
+                    <span class="timer__label">минут</span>
+                </div>
+                <div class="timer__cell">
+                    <span class="timer__value" id="tSeconds">00</span>
+                    <span class="timer__label">секунд</span>
+                </div>
+            </div>
+
+            <p class="timer__done" id="timerDone" hidden>Этот день настал 💜</p>
+
+            <!-- Итоговые данные -->
+            <a class="btn btn--primary" id="tgLink" target="_blank" rel="noopener" hidden>Получить в Telegram 💌</a>
+
+            <div class="summary">
+                <div class="summary__block">
+                    <span class="summary__label">Когда</span>
+                    <span class="summary__value" id="summaryDate">—</span>
+                </div>
+                <div class="summary__block">
+                    <span class="summary__label">Что</span>
+                    <span class="summary__value" id="summaryActivity">—</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Тост-уведомление -->
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
